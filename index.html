@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Acoustic Air-Gap — FSK Tovush Uzatuvchi</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: #0b1020;
+      --surface: #131a2e;
+      --surface-elevated: #1a2340;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --accent-text: #04101f;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f1f5f9;
+        --surface: #ffffff;
+        --surface-elevated: #f8fafc;
+        --border: rgba(15, 23, 42, 0.14);
+        --text: #0f172a;
+        --text-muted: #475569;
+        --accent: #0284c7;
+        --accent-strong: #0369a1;
+        --accent-text: #ffffff;
+        --success: #059669;
+        --warning: #d97706;
+        --danger: #dc2626;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.25rem 1rem 2rem;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    header {
+      margin-bottom: 1.25rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .brand-icon {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.6rem;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      flex: none;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0.35rem 0 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .freq-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.85rem;
+    }
+
+    .chip {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .chip strong {
+      color: var(--text);
+    }
+
+    .tablist {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+      overflow-x: auto;
+    }
+
+    [role="tab"] {
+      position: relative;
+      flex: 1 0 auto;
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.98rem;
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    [role="tab"]:hover {
+      color: var(--text);
+    }
+
+    [role="tab"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+      border-radius: 0.35rem;
+    }
+
+    [role="tab"][aria-selected="true"] {
+      color: var(--accent);
+    }
+
+    [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--accent);
+    }
+
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .meta-count {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      font: inherit;
+      font-size: 1rem;
+      color: var(--text);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      padding: 0.75rem 0.9rem;
+      resize: vertical;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .range-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      padding: 0.7rem 1.15rem;
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      background: var(--surface-elevated);
+      color: var(--text);
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+      flex: 1;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-strong);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      border-color: rgba(248, 113, 113, 0.4);
+      color: var(--danger);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 0.5rem;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s linear;
+    }
+
+    .code-box {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      padding: 0.75rem 0.9rem;
+      word-break: break-all;
+      min-height: 2.75rem;
+      color: var(--text-muted);
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .status-pill[data-state="listening"] .dot { background: var(--accent); }
+    .status-pill[data-state="sync"] .dot { background: var(--warning); }
+    .status-pill[data-state="receiving"] .dot { background: var(--success); }
+    .status-pill[data-state="error"] .dot { background: var(--danger); }
+
+    canvas.spectrum {
+      width: 100%;
+      height: 150px;
+      display: block;
+      border-radius: 0.65rem;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .decoded-output {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      padding: 0.85rem 0.95rem;
+      min-height: 3.4rem;
+      word-break: break-word;
+    }
+
+    .decoded-output.empty {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 0.92rem;
+    }
+
+    .notice {
+      font-size: 0.85rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 0.65rem;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(251, 191, 36, 0.08);
+      color: var(--text);
+    }
+
+    .history-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 0.55rem;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .history-time {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      flex: none;
+    }
+
+    .btn[aria-disabled="true"] {
+      opacity: 0.55;
+      cursor: progress;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      margin-top: 0.85rem;
+    }
+
+    .btn-install {
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+    }
+
+    .btn-install:hover {
+      background: var(--accent-strong);
+      color: #ffffff;
+    }
+
+    footer {
+      margin-top: 1.25rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12h3l2-5 4 10 3-7 2 4h6" />
+          </svg>
+        </div>
+        <div>
+          <h1>Acoustic Air-Gap</h1>
+          <p class="subtitle">Ultrasonik FSK orqali tovush bilan ma'lumot uzatish va qabul qilish</p>
+        </div>
+      </div>
+      <div class="freq-chips" aria-label="FSK chastotalar jadvali">
+        <span class="chip">Start/Stop: <strong>17500 Hz</strong></span>
+        <span class="chip">Bit 0: <strong>18500 Hz</strong></span>
+        <span class="chip">Bit 1: <strong>19500 Hz</strong></span>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="install-app-btn" class="btn btn-install" hidden>
+          Ilovani o'rnatish (Install App)
+        </button>
+        <p id="install-status" class="meta-count" role="status" style="margin: 0;"></p>
+      </div>
+    </header>
+
+    <main>
+      <div class="tablist" role="tablist" aria-label="Ish rejimi">
+        <button type="button" role="tab" id="tab-sender" aria-selected="true" tabindex="0">
+          Yuborish (Sender)
+        </button>
+        <button type="button" role="tab" id="tab-receiver" aria-selected="false" tabindex="-1">
+          Qabul qilish (Receiver)
+        </button>
+      </div>
+
+      <!-- SENDER PANEL -->
+      <section role="tabpanel" id="panel-sender" aria-labelledby="tab-sender">
+        <div class="panel-card">
+          <div>
+            <label class="field-label" for="tx-input">
+              <span>Yuboriladigan matn (masalan, parol)</span>
+              <span class="meta-count" id="tx-meta">0 bayt · 0 bit</span>
+            </label>
+            <textarea id="tx-input" rows="3" placeholder="Masalan: Pass123!" autocomplete="off"></textarea>
+          </div>
+
+          <div class="range-row">
+            <label for="tx-volume">Balandlik:</label>
+            <input type="range" id="tx-volume" min="0.1" max="1" step="0.05" value="0.85">
+            <span class="meta-count" id="tx-volume-label">85%</span>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="tx-send-btn">
+              Tovush orqali yuborish
+            </button>
+            <button type="button" class="btn btn-danger" id="tx-stop-btn" disabled>
+              To'xtatish
+            </button>
+          </div>
+
+          <div>
+            <div class="field-label">
+              <span id="tx-status">Yuborishga tayyor</span>
+              <span class="meta-count" id="tx-duration">0.00 s</span>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="tx-progress"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="field-label">
+              <span>Ikkilik (Binary) ko'rinish</span>
+            </div>
+            <div class="code-box" id="tx-bits-preview">Matn kiriting...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RECEIVER PANEL -->
+      <section role="tabpanel" id="panel-receiver" aria-labelledby="tab-receiver" hidden>
+        <div class="panel-card">
+          <div class="notice" id="rx-https-notice" hidden>
+            <strong>Mikrofon cheklovi:</strong> Mobil brauzerlarda mikrofon ruxsati faqat
+            <code>https://</code> yoki <code>localhost</code> orqali ishlaydi. Telefonda "Qabul qilish"ni
+            ishlatish uchun HTTPS manzildan kiring.
+          </div>
+
+          <div class="status-bar">
+            <div class="status-pill" id="rx-pill" data-state="idle">
+              <span class="dot" aria-hidden="true"></span>
+              <span id="rx-state-label">Mikrofon o'chirilgan</span>
+            </div>
+            <span class="meta-count" id="rx-sr-label">FFT: —</span>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="rx-toggle-btn">
+              Tinglashni boshlash
+            </button>
+            <button type="button" class="btn" id="rx-clear-btn">
+              Tozalash
+            </button>
+          </div>
+
+          <div>
+            <div class="field-label">
+              <span>Jonli chastota spektri (16.5 – 20.5 kHz)</span>
+              <span class="meta-count" id="rx-peak-label">—</span>
+            </div>
+            <canvas class="spectrum" id="rx-canvas" width="620" height="150"></canvas>
+          </div>
+
+          <div>
+            <div class="field-label">
+              <span>Qabul qilingan bitlar</span>
+              <span class="meta-count" id="rx-bit-count">0 bit</span>
+            </div>
+            <div class="code-box" id="rx-bits-box">Signal kutilmoqda...</div>
+          </div>
+
+          <div>
+            <div class="field-label">
+              <span>Qabul qilingan matn</span>
+              <button type="button" class="btn" id="rx-copy-btn" style="padding: 0.25rem 0.65rem; font-size: 0.8rem;" disabled>
+                Nusxa olish
+              </button>
+            </div>
+            <div class="decoded-output empty" id="rx-decoded-box" aria-live="polite">
+              Hali xabar qabul qilinmadi
+            </div>
+          </div>
+
+          <div id="rx-history-wrap" hidden>
+            <div class="field-label"><span>Tarix</span></div>
+            <ul class="history-list" id="rx-history-list"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Python prototipi (<code>sender.py</code> / <code>receiver.py</code>) bilan bir xil FSK protokoli.
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // FSK protocol constants (100% compatible with sender.py & receiver.py)
+      const FREQ_SYNC = 17500;
+      const FREQ_ZERO = 18500;
+      const FREQ_ONE = 19500;
+
+      const SYNC_DURATION = 0.24;
+      const SYNC_GAP = 0.08;
+      const BIT_DURATION = 0.060;
+      const BIT_GAP = 0.025;
+      const BIT_PERIOD = BIT_DURATION + BIT_GAP; // 0.085 s
+      const LEAD_SILENCE = 0.25;
+      const TRAIL_SILENCE = 0.15;
+      const RAMP_DURATION = 0.006;
+
+      const textEncoder = new TextEncoder();
+      const textDecoder = new TextDecoder("utf-8", { fatal: false });
+
+      // ---------------- CRC-8 & Hamming(12,8) ECC ----------------
+      function crc8(bytes) {
+        let crc = 0;
+        for (const byte of bytes) {
+          crc ^= byte;
+          for (let i = 0; i < 8; i++) {
+            crc = (crc & 0x80) ? ((crc << 1) ^ 0x07) & 0xff : (crc << 1) & 0xff;
+          }
+        }
+        return crc;
+      }
+
+      const DATA_POS = [3, 5, 6, 7, 9, 10, 11, 12];
+      const PARITY_POS = [1, 2, 4, 8];
+
+      function hamming12EncodeByte(byte) {
+        const b = new Array(13).fill(0);
+        for (let i = 0; i < 8; i++) {
+          b[DATA_POS[i]] = (byte >> (7 - i)) & 1;
+        }
+        for (const p of PARITY_POS) {
+          let sum = 0;
+          for (let pos = 1; pos <= 12; pos++) {
+            if ((pos & p) && pos !== p) sum ^= b[pos];
+          }
+          b[p] = sum;
+        }
+        let out = "";
+        for (let pos = 1; pos <= 12; pos++) out += b[pos];
+        return out;
+      }
+
+      function hamming12DecodeBits(bitsSlice) {
+        const b = [0];
+        for (let i = 0; i < 12; i++) b.push(bitsSlice[i] ? 1 : 0);
+
+        let syndrome = 0;
+        for (const p of PARITY_POS) {
+          let parity = 0;
+          for (let pos = 1; pos <= 12; pos++) {
+            if (pos & p) parity ^= b[pos];
+          }
+          if (parity) syndrome |= p;
+        }
+
+        let corrected = false;
+        if (syndrome >= 1 && syndrome <= 12) {
+          b[syndrome] ^= 1;
+          corrected = true;
+        }
+
+        let value = 0;
+        for (const pos of DATA_POS) {
+          value = (value << 1) | b[pos];
+        }
+        return { value, corrected };
+      }
+
+      function buildFrameBits(text) {
+        const payload = textEncoder.encode(text);
+        const frame = new Uint8Array(2 + payload.length + 1);
+        frame[0] = (payload.length >> 8) & 0xff;
+        frame[1] = payload.length & 0xff;
+        frame.set(payload, 2);
+        frame[2 + payload.length] = crc8(frame.subarray(0, 2 + payload.length));
+
+        let rawBits = "";
+        for (const byte of payload) {
+          rawBits += byte.toString(2).padStart(8, "0");
+        }
+        let codedBits = "";
+        for (const byte of frame) {
+          codedBits += hamming12EncodeByte(byte);
+        }
+        return { codedBits, rawBits, byteCount: payload.length };
+      }
+
+      function groupBits(bits) {
+        return bits.replace(/(.{8})/g, "$1 ").trim();
+      }
+
+      // ---------------- Accessible Tabs ----------------
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const panels = [
+        document.getElementById("panel-sender"),
+        document.getElementById("panel-receiver"),
+      ];
+
+      function selectTab(index, focusTab = false) {
+        tabs.forEach((tab, i) => {
+          const active = i === index;
+          tab.setAttribute("aria-selected", String(active));
+          tab.tabIndex = active ? 0 : -1;
+          panels[i].hidden = !active;
+        });
+        if (focusTab) {
+          tabs[index].focus();
+        }
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => selectTab(index));
+        tab.addEventListener("keydown", (event) => {
+          let next = null;
+          if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+          else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+          else if (event.key === "Home") next = 0;
+          else if (event.key === "End") next = tabs.length - 1;
+          if (next !== null) {
+            event.preventDefault();
+            selectTab(next, true);
+          }
+        });
+      });
+
+      // ---------------- Sender (Web Audio API) ----------------
+      const txInput = document.getElementById("tx-input");
+      const txMeta = document.getElementById("tx-meta");
+      const txVolume = document.getElementById("tx-volume");
+      const txVolumeLabel = document.getElementById("tx-volume-label");
+      const txSendBtn = document.getElementById("tx-send-btn");
+      const txStopBtn = document.getElementById("tx-stop-btn");
+      const txStatus = document.getElementById("tx-status");
+      const txDuration = document.getElementById("tx-duration");
+      const txProgress = document.getElementById("tx-progress");
+      const txBitsPreview = document.getElementById("tx-bits-preview");
+
+      let txAudioCtx = null;
+      let txSource = null;
+      let txTimer = null;
+
+      function updateSenderPreview() {
+        const text = txInput.value;
+        if (!text) {
+          txMeta.textContent = "0 bayt · 0 bit";
+          txDuration.textContent = "0.00 s";
+          txBitsPreview.textContent = "Matn kiriting...";
+          return;
+        }
+        const { codedBits, rawBits, byteCount } = buildFrameBits(text);
+        const totalSec =
+          LEAD_SILENCE +
+          SYNC_DURATION + SYNC_GAP +
+          (2 + codedBits.length) * BIT_PERIOD +
+          SYNC_DURATION + TRAIL_SILENCE;
+
+        txMeta.textContent = `${byteCount} bayt · ${rawBits.length} bit (+ECC)`;
+        txDuration.textContent = `${totalSec.toFixed(2)} s`;
+        txBitsPreview.textContent = groupBits(rawBits);
+      }
+
+      txInput.addEventListener("input", updateSenderPreview);
+      txVolume.addEventListener("input", () => {
+        txVolumeLabel.textContent = `${Math.round(Number(txVolume.value) * 100)}%`;
+      });
+
+      function writeTone(buffer, offset, freq, duration, sampleRate, amplitude) {
+        const count = Math.round(duration * sampleRate);
+        const ramp = Math.min(Math.round(RAMP_DURATION * sampleRate), Math.floor(count / 2));
+        const twoPiF = 2 * Math.PI * freq;
+
+        for (let i = 0; i < count; i++) {
+          let env = 1;
+          if (i < ramp) {
+            env = 0.5 * (1 - Math.cos((Math.PI * i) / ramp));
+          } else if (i >= count - ramp) {
+            const k = count - 1 - i;
+            env = 0.5 * (1 - Math.cos((Math.PI * k) / ramp));
+          }
+          buffer[offset + i] = Math.sin((twoPiF * i) / sampleRate) * amplitude * env;
+        }
+        return offset + count;
+      }
+
+      function stopTransmission() {
+        if (txTimer !== null) {
+          clearInterval(txTimer);
+          txTimer = null;
+        }
+        if (txSource) {
+          try { txSource.stop(); } catch (_) {}
+          txSource.disconnect();
+          txSource = null;
+        }
+        txSendBtn.disabled = false;
+        txStopBtn.disabled = true;
+      }
+
+      txStopBtn.addEventListener("click", () => {
+        stopTransmission();
+        txStatus.textContent = "Uzatish to'xtatildi";
+        txProgress.style.width = "0%";
+      });
+
+      txSendBtn.addEventListener("click", async () => {
+        const text = txInput.value;
+        if (!text) {
+          txStatus.textContent = "Avval matn kiriting!";
+          txInput.focus();
+          return;
+        }
+
+        stopTransmission();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!txAudioCtx) {
+          txAudioCtx = new AudioCtx();
+        }
+        if (txAudioCtx.state === "suspended") {
+          await txAudioCtx.resume();
+        }
+
+        const sampleRate = txAudioCtx.sampleRate;
+        const amplitude = Number(txVolume.value);
+        const { codedBits } = buildFrameBits(text);
+
+        const totalSec =
+          LEAD_SILENCE +
+          SYNC_DURATION + SYNC_GAP +
+          (2 + codedBits.length) * BIT_PERIOD +
+          SYNC_DURATION + TRAIL_SILENCE;
+
+        const totalSamples = Math.ceil(totalSec * sampleRate) + Math.round(0.05 * sampleRate);
+        const audioBuffer = txAudioCtx.createBuffer(1, totalSamples, sampleRate);
+        const data = audioBuffer.getChannelData(0);
+
+        let cursor = Math.round(LEAD_SILENCE * sampleRate);
+        cursor = writeTone(data, cursor, FREQ_SYNC, SYNC_DURATION, sampleRate, amplitude);
+        cursor += Math.round(SYNC_GAP * sampleRate);
+
+        // Calibration pulses: Ref0 (18500 Hz) + Ref1 (19500 Hz)
+        cursor = writeTone(data, cursor, FREQ_ZERO, BIT_DURATION, sampleRate, amplitude);
+        cursor += Math.round(BIT_GAP * sampleRate);
+        cursor = writeTone(data, cursor, FREQ_ONE, BIT_DURATION, sampleRate, amplitude);
+        cursor += Math.round(BIT_GAP * sampleRate);
+
+        for (const bit of codedBits) {
+          const freq = bit === "1" ? FREQ_ONE : FREQ_ZERO;
+          cursor = writeTone(data, cursor, freq, BIT_DURATION, sampleRate, amplitude);
+          cursor += Math.round(BIT_GAP * sampleRate);
+        }
+
+        writeTone(data, cursor, FREQ_SYNC, SYNC_DURATION, sampleRate, amplitude);
+
+        const source = txAudioCtx.createBufferSource();
+        source.buffer = audioBuffer;
+        source.connect(txAudioCtx.destination);
+        txSource = source;
+
+        txSendBtn.disabled = true;
+        txStopBtn.disabled = false;
+        txStatus.textContent = "Kalibrlangan ultrasonik signal (ECC) yuborilmoqda...";
+        txProgress.style.width = "0%";
+
+        const startedAt = performance.now();
+        const durationMs = totalSec * 1000;
+
+        txTimer = setInterval(() => {
+          const pct = Math.min(100, ((performance.now() - startedAt) / durationMs) * 100);
+          txProgress.style.width = `${pct.toFixed(1)}%`;
+        }, 40);
+
+        source.onended = () => {
+          if (txSource === source) {
+            stopTransmission();
+            txProgress.style.width = "100%";
+            txStatus.textContent = "Muvaffaqiyatli yuborildi!";
+          }
+        };
+
+        source.start();
+      });
+
+      // ---------------- Receiver (Sample-Accurate AudioWorklet + Matched Filter) ----------------
+      const rxHttpsNotice = document.getElementById("rx-https-notice");
+      const rxPill = document.getElementById("rx-pill");
+      const rxStateLabel = document.getElementById("rx-state-label");
+      const rxSrLabel = document.getElementById("rx-sr-label");
+      const rxToggleBtn = document.getElementById("rx-toggle-btn");
+      const rxClearBtn = document.getElementById("rx-clear-btn");
+      const rxCanvas = document.getElementById("rx-canvas");
+      const rxPeakLabel = document.getElementById("rx-peak-label");
+      const rxBitsBox = document.getElementById("rx-bits-box");
+      const rxBitCount = document.getElementById("rx-bit-count");
+      const rxDecodedBox = document.getElementById("rx-decoded-box");
+      const rxCopyBtn = document.getElementById("rx-copy-btn");
+      const rxHistoryWrap = document.getElementById("rx-history-wrap");
+      const rxHistoryList = document.getElementById("rx-history-list");
+
+      if (!window.isSecureContext) {
+        rxHttpsNotice.hidden = false;
+      }
+
+      let rxAudioCtx = null;
+      let rxStream = null;
+      let rxAnalyser = null;
+      let rxCaptureNode = null;
+      let rxMuteGain = null;
+      let rxWorkletUrl = null;
+      let rxFreqData = null;
+      let rxRafId = null;
+      let rxDecoder = null;
+
+      function setStatus(stateAttr, text) {
+        rxPill.dataset.state = stateAttr;
+        rxStateLabel.textContent = text;
+      }
+
+      function appendHistory(text) {
+        rxHistoryWrap.hidden = false;
+        const li = document.createElement("li");
+        li.className = "history-item";
+        const spanText = document.createElement("span");
+        spanText.textContent = text;
+        const spanTime = document.createElement("span");
+        spanTime.className = "history-time";
+        spanTime.textContent = new Date().toLocaleTimeString();
+        li.append(spanText, spanTime);
+        rxHistoryList.prepend(li);
+      }
+
+      class SynchronousFSKDecoder {
+        constructor(sampleRate) {
+          this.sampleRate = sampleRate;
+          this.hopSize = Math.max(1, Math.round(sampleRate * 0.010));
+          this.syncWin = Math.max(64, Math.round(sampleRate * 0.030));
+          this.bitWin = Math.max(64, Math.round(sampleRate * 0.042));
+          this.bitPeriodSamples = sampleRate * BIT_PERIOD;
+          this.syncGapSamples = sampleRate * SYNC_GAP;
+          this.bitDurSamples = sampleRate * BIT_DURATION;
+
+          this.syncBases = this.precomputeBases(this.syncWin);
+          this.bitBases = this.precomputeBases(this.bitWin);
+          this.reset();
+        }
+
+        precomputeBases(n) {
+          const freqs = {
+            SYNC: FREQ_SYNC,
+            0: FREQ_ZERO,
+            1: FREQ_ONE,
+            N1: 16800,
+            N2: 18000,
+            N3: 19000,
+            N4: 20200,
+          };
+          const win = new Float32Array(n);
+          let winSum = 0;
+          for (let i = 0; i < n; i++) {
+            win[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (n - 1)));
+            winSum += win[i];
+          }
+          const norm = 2 / winSum;
+          const bases = {};
+          for (const [label, freq] of Object.entries(freqs)) {
+            const c = new Float32Array(n);
+            const s = new Float32Array(n);
+            const w = (2 * Math.PI * freq) / this.sampleRate;
+            for (let i = 0; i < n; i++) {
+              const scale = win[i] * norm;
+              c[i] = Math.cos(w * i) * scale;
+              s[i] = Math.sin(w * i) * scale;
+            }
+            bases[label] = { c, s };
+          }
+          return bases;
+        }
+
+        measureTones(startIdx, width, bases) {
+          const out = {};
+          for (const [label, { c, s }] of Object.entries(bases)) {
+            let re = 0;
+            let im = 0;
+            for (let i = 0; i < width; i++) {
+              const sample = this.buf[startIdx + i];
+              re += sample * c[i];
+              im += sample * s[i];
+            }
+            out[label] = Math.hypot(re, im);
+          }
+          return out;
+        }
+
+        reset() {
+          this.state = "IDLE";
+          this.buf = new Float32Array(0);
+          this.bufLen = 0;
+          this.globalOffset = 0;
+          this.scanPos = 0;
+
+          this.syncStartPos = null;
+          this.syncPeak = 0;
+          this.syncEndPos = null;
+          this.refSync = 1e-4;
+          this.ref0 = 1e-4;
+          this.ref1 = 1e-4;
+
+          this.bitCenter = 0;
+          this.bitIndex = 0;
+          this.codedBits = [];
+          this.expectedTotalBytes = null;
+        }
+
+        appendSamples(chunk) {
+          const needed = this.bufLen + chunk.length;
+          if (needed > this.buf.length) {
+            const nextCap = Math.max(needed, this.buf.length * 2, this.sampleRate * 4);
+            const nextBuf = new Float32Array(nextCap);
+            if (this.bufLen > 0) {
+              nextBuf.set(this.buf.subarray(0, this.bufLen), 0);
+            }
+            this.buf = nextBuf;
+          }
+          this.buf.set(chunk, this.bufLen);
+          this.bufLen = needed;
+        }
+
+        trimBefore(keepFrom) {
+          const drop = keepFrom - this.globalOffset;
+          if (drop > 2048 && drop < this.bufLen) {
+            this.buf.copyWithin(0, drop, this.bufLen);
+            this.bufLen -= drop;
+            this.globalOffset += drop;
+          }
+        }
+
+        measureAtCenter(center, width, bases) {
+          const start = Math.round(center - width / 2) - this.globalOffset;
+          if (start < 0 || start + width > this.bufLen) return null;
+          return this.measureTones(start, width, bases);
+        }
+
+        processChunk(chunk) {
+          this.appendSamples(chunk);
+
+          while (true) {
+            if (this.state === "IDLE") {
+              const localStart = this.scanPos - this.globalOffset;
+              if (localStart + this.syncWin > this.bufLen) {
+                this.trimBefore(Math.max(this.globalOffset, this.scanPos - this.syncWin));
+                break;
+              }
+              const m = this.measureTones(localStart, this.syncWin, this.syncBases);
+              const noises = [m.N1, m.N2, m.N3, m.N4].sort((a, b) => a - b);
+              const noise = noises[1] + 1e-9;
+
+              if (
+                m.SYNC > 4e-5 &&
+                m.SYNC > noise * 4.0 &&
+                m.SYNC > Math.max(m[0], m[1]) * 1.5
+              ) {
+                if (this.syncStartPos === null) {
+                  this.syncStartPos = this.scanPos;
+                  this.syncPeak = m.SYNC;
+                } else if (m.SYNC > this.syncPeak) {
+                  this.syncPeak = m.SYNC;
+                }
+                if (this.scanPos - this.syncStartPos >= this.sampleRate * 0.075) {
+                  this.state = "WAIT_SYNC_END";
+                  setStatus("sync", "START (17500 Hz) aniqlandi...");
+                }
+              } else {
+                this.syncStartPos = null;
+                this.syncPeak = 0;
+              }
+              this.scanPos += this.hopSize;
+              continue;
+            }
+
+            if (this.state === "WAIT_SYNC_END") {
+              const localStart = this.scanPos - this.globalOffset;
+              if (localStart + this.syncWin > this.bufLen) break;
+
+              const m = this.measureTones(localStart, this.syncWin, this.syncBases);
+              if (m.SYNC > this.syncPeak) this.syncPeak = m.SYNC;
+
+              if (m.SYNC < this.syncPeak * 0.45) {
+                this.syncEndPos = this.scanPos + Math.floor(this.syncWin / 2);
+                this.refSync = this.syncPeak;
+                this.state = "CALIBRATE";
+                continue;
+              }
+              this.scanPos += this.hopSize;
+              continue;
+            }
+
+            if (this.state === "CALIBRATE") {
+              const expectedC0 = this.syncEndPos + this.syncGapSamples + this.bitDurSamples * 0.5;
+              const expectedC1 = expectedC0 + this.bitPeriodSamples;
+              const searchMargin = Math.round(this.sampleRate * 0.035);
+              const neededEnd = Math.round(expectedC1 + searchMargin + this.bitWin / 2);
+
+              if (neededEnd - this.globalOffset > this.bufLen) break;
+
+              const step = Math.max(1, Math.round(this.sampleRate * 0.002));
+              let bestC0 = expectedC0;
+              let bestP0 = -1;
+              for (let c = Math.round(expectedC0 - searchMargin); c <= Math.round(expectedC0 + searchMargin); c += step) {
+                const m = this.measureAtCenter(c, this.bitWin, this.bitBases);
+                if (m && m[0] > bestP0) {
+                  bestP0 = m[0];
+                  bestC0 = c;
+                }
+              }
+
+              const fineMargin = Math.round(this.sampleRate * 0.015);
+              const expC1FromC0 = bestC0 + this.bitPeriodSamples;
+              let bestC1 = expC1FromC0;
+              let bestP1 = -1;
+              for (let c = Math.round(expC1FromC0 - fineMargin); c <= Math.round(expC1FromC0 + fineMargin); c += step) {
+                const m = this.measureAtCenter(c, this.bitWin, this.bitBases);
+                if (m && m[1] > bestP1) {
+                  bestP1 = m[1];
+                  bestC1 = c;
+                }
+              }
+
+              this.ref0 = Math.max(bestP0, 4e-5);
+              this.ref1 = Math.max(bestP1, 4e-5);
+              this.bitCenter = 0.5 * ((bestC0 + this.bitPeriodSamples) + bestC1) + this.bitPeriodSamples;
+              this.bitIndex = 0;
+              this.codedBits = [];
+              this.expectedTotalBytes = null;
+              this.state = "DECODE_BITS";
+
+              rxBitsBox.textContent = "Qabul qilinmoqda...";
+              rxBitCount.textContent = "0 bit";
+              setStatus("receiving", "Kalibratsiya OK — sinxron qabul qilinmoqda...");
+              continue;
+            }
+
+            if (this.state === "DECODE_BITS") {
+              const trackShift = Math.round(this.sampleRate * 0.004);
+              const neededEnd = Math.round(this.bitCenter + trackShift + this.bitWin / 2);
+              if (neededEnd - this.globalOffset > this.bufLen) break;
+
+              const m = this.measureAtCenter(this.bitCenter, this.bitWin, this.bitBases);
+              const normSync = m.SYNC / this.refSync;
+              const norm0 = m[0] / this.ref0;
+              const norm1 = m[1] / this.ref1;
+
+              if (
+                this.bitIndex >= 36 &&
+                normSync > 0.35 &&
+                normSync > Math.max(norm0, norm1) * 1.35
+              ) {
+                this.finalizeFrame();
+                this.state = "WAIT_STOP_END";
+                this.scanPos = Math.round(this.bitCenter);
+                continue;
+              }
+
+              const bit = norm1 >= norm0 ? 1 : 0;
+              this.codedBits.push(bit);
+
+              // Early-Late clock tracking
+              const mE = this.measureAtCenter(this.bitCenter - trackShift, this.bitWin, this.bitBases);
+              const mL = this.measureAtCenter(this.bitCenter + trackShift, this.bitWin, this.bitBases);
+              if (mE && mL) {
+                const pe = mE[bit];
+                const pl = mL[bit];
+                if (pe + pl > 0) {
+                  this.bitCenter += ((pl - pe) / (pe + pl)) * trackShift * 0.35;
+                }
+              }
+
+              // Read 2-byte length header early
+              if (this.codedBits.length === 24 && this.expectedTotalBytes === null) {
+                const b0 = hamming12DecodeBits(this.codedBits.slice(0, 12)).value;
+                const b1 = hamming12DecodeBits(this.codedBits.slice(12, 24)).value;
+                const payloadLen = (b0 << 8) | b1;
+                if (payloadLen <= 4096) {
+                  this.expectedTotalBytes = 2 + payloadLen + 1;
+                }
+              }
+
+              // Live UI progress update on each complete byte
+              if (this.codedBits.length > 24 && this.codedBits.length % 12 === 0) {
+                this.updateLivePayloadPreview();
+              }
+
+              this.bitIndex++;
+              this.bitCenter += this.bitPeriodSamples;
+              this.trimBefore(Math.round(this.bitCenter - this.bitWin * 2));
+
+              if (
+                this.expectedTotalBytes !== null &&
+                this.codedBits.length >= this.expectedTotalBytes * 12
+              ) {
+                this.finalizeFrame();
+                this.state = "WAIT_STOP_END";
+                this.scanPos = Math.round(this.bitCenter);
+              } else if (this.bitIndex > 12000) {
+                this.state = "IDLE";
+                this.scanPos = Math.round(this.bitCenter);
+                setStatus("listening", "Vaqt tugadi — kutish holatiga qaytildi");
+              }
+              continue;
+            }
+
+            if (this.state === "WAIT_STOP_END") {
+              const localStart = this.scanPos - this.globalOffset;
+              if (localStart + this.syncWin > this.bufLen) break;
+              const m = this.measureTones(localStart, this.syncWin, this.syncBases);
+              if (m.SYNC < this.refSync * 0.35) {
+                this.state = "IDLE";
+                this.syncStartPos = null;
+                this.syncPeak = 0;
+              }
+              this.scanPos += this.hopSize;
+              continue;
+            }
+          }
+        }
+
+        updateLivePayloadPreview() {
+          const totalBytes = Math.floor(this.codedBits.length / 12);
+          if (totalBytes <= 2) return;
+          const maxPayload = this.expectedTotalBytes ? Math.min(totalBytes - 2, this.expectedTotalBytes - 3) : totalBytes - 2;
+          let rawBits = "";
+          for (let i = 2; i < 2 + maxPayload; i++) {
+            const { value } = hamming12DecodeBits(this.codedBits.slice(i * 12, (i + 1) * 12));
+            rawBits += value.toString(2).padStart(8, "0");
+          }
+          rxBitCount.textContent = `${rawBits.length} bit`;
+          rxBitsBox.textContent = rawBits ? groupBits(rawBits) : "Signal kutilmoqda...";
+        }
+
+        finalizeFrame() {
+          const numBytes = Math.floor(this.codedBits.length / 12);
+          if (numBytes < 3) return;
+
+          const decodedBytes = new Uint8Array(numBytes);
+          let corrected = 0;
+          for (let i = 0; i < numBytes; i++) {
+            const res = hamming12DecodeBits(this.codedBits.slice(i * 12, (i + 1) * 12));
+            decodedBytes[i] = res.value;
+            if (res.corrected) corrected++;
+          }
+
+          const payloadLen = (decodedBytes[0] << 8) | decodedBytes[1];
+          let payload;
+          let crcOk = false;
+
+          if (numBytes >= 2 + payloadLen + 1) {
+            payload = decodedBytes.subarray(2, 2 + payloadLen);
+            const expectedCrc = crc8(decodedBytes.subarray(0, 2 + payloadLen));
+            crcOk = expectedCrc === decodedBytes[2 + payloadLen];
+          } else {
+            payload = decodedBytes.subarray(2, Math.max(2, numBytes - 1));
+          }
+
+          let rawBits = "";
+          for (const byte of payload) {
+            rawBits += byte.toString(2).padStart(8, "0");
+          }
+          rxBitCount.textContent = `${rawBits.length} bit`;
+          rxBitsBox.textContent = rawBits ? groupBits(rawBits) : "Signal kutilmoqda...";
+
+          const text = textDecoder.decode(payload);
+          rxDecodedBox.textContent = text || "(bo'sh xabar)";
+          rxDecodedBox.classList.toggle("empty", !text);
+          rxCopyBtn.disabled = !text;
+          if (text) {
+            appendHistory(text);
+          }
+
+          if (crcOk) {
+            setStatus("listening", `CRC-8: 100% aniq ✓ (ECC tuzatdi: ${corrected} bit)`);
+          } else {
+            setStatus("error", `CRC-8 xatosi — signal kuchsiz (ECC: ${corrected} bit)`);
+          }
+        }
+      }
+
+      function drawSpectrum(data, sampleRate, fftSize) {
+        const ctx = rxCanvas.getContext("2d");
+        const w = rxCanvas.width;
+        const h = rxCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const minFreq = 16500;
+        const maxFreq = 20500;
+        const binHz = sampleRate / fftSize;
+
+        const guides = [
+          { freq: FREQ_SYNC, label: "17.5k", color: "rgba(251, 191, 36, 0.7)" },
+          { freq: FREQ_ZERO, label: "18.5k (0)", color: "rgba(56, 189, 248, 0.7)" },
+          { freq: FREQ_ONE, label: "19.5k (1)", color: "rgba(52, 211, 153, 0.7)" },
+        ];
+
+        ctx.font = "11px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        for (const g of guides) {
+          const x = ((g.freq - minFreq) / (maxFreq - minFreq)) * w;
+          ctx.strokeStyle = g.color;
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(x, 18);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = g.color;
+          ctx.fillText(g.label, x, 13);
+        }
+
+        if (!data) return;
+
+        const startBin = Math.max(0, Math.floor(minFreq / binHz));
+        const endBin = Math.min(data.length - 1, Math.ceil(maxFreq / binHz));
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+
+        let started = false;
+        for (let i = startBin; i <= endBin; i++) {
+          const freq = i * binHz;
+          const x = ((freq - minFreq) / (maxFreq - minFreq)) * w;
+          const norm = Math.max(0, Math.min(1, (data[i] + 110) / 90));
+          const y = h - norm * (h - 24) - 4;
+          if (!started) {
+            ctx.moveTo(x, y);
+            started = true;
+          } else {
+            ctx.lineTo(x, y);
+          }
+        }
+        ctx.stroke();
+      }
+
+      function stopReceiver() {
+        if (rxRafId !== null) {
+          cancelAnimationFrame(rxRafId);
+          rxRafId = null;
+        }
+        if (rxCaptureNode) {
+          try { rxCaptureNode.disconnect(); } catch (_) {}
+          rxCaptureNode = null;
+        }
+        if (rxMuteGain) {
+          try { rxMuteGain.disconnect(); } catch (_) {}
+          rxMuteGain = null;
+        }
+        if (rxWorkletUrl) {
+          URL.revokeObjectURL(rxWorkletUrl);
+          rxWorkletUrl = null;
+        }
+        if (rxStream) {
+          for (const track of rxStream.getTracks()) {
+            track.stop();
+          }
+          rxStream = null;
+        }
+        if (rxAudioCtx) {
+          rxAudioCtx.close().catch(() => {});
+          rxAudioCtx = null;
+        }
+        rxAnalyser = null;
+        rxFreqData = null;
+        rxDecoder = null;
+        rxToggleBtn.textContent = "Tinglashni boshlash";
+        rxToggleBtn.classList.remove("btn-danger");
+        rxToggleBtn.classList.add("btn-primary");
+        rxSrLabel.textContent = "FFT: —";
+        rxPeakLabel.textContent = "—";
+        setStatus("idle", "Mikrofon o'chirilgan");
+        drawSpectrum(null, 44100, 1024);
+      }
+
+      async function startReceiver() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          rxHttpsNotice.hidden = false;
+          setStatus("error", "Mikrofon API mavjud emas (HTTPS kerak)");
+          return;
+        }
+
+        try {
+          try {
+            rxStream = await navigator.mediaDevices.getUserMedia({
+              audio: {
+                echoCancellation: false,
+                noiseSuppression: false,
+                autoGainControl: false,
+              },
+            });
+          } catch (_) {
+            rxStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          }
+
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          rxAudioCtx = new AudioCtx();
+          if (rxAudioCtx.state === "suspended") {
+            await rxAudioCtx.resume();
+          }
+
+          const source = rxAudioCtx.createMediaStreamSource(rxStream);
+          rxAnalyser = rxAudioCtx.createAnalyser();
+          rxAnalyser.fftSize = 1024;
+          rxAnalyser.smoothingTimeConstant = 0.0;
+          rxAnalyser.minDecibels = -110;
+          rxAnalyser.maxDecibels = -10;
+          source.connect(rxAnalyser);
+
+          rxFreqData = new Float32Array(rxAnalyser.frequencyBinCount);
+          rxDecoder = new SynchronousFSKDecoder(rxAudioCtx.sampleRate);
+
+          // Sample-accurate PCM capture via AudioWorklet (with ScriptProcessor fallback)
+          rxMuteGain = rxAudioCtx.createGain();
+          rxMuteGain.gain.value = 0;
+          rxMuteGain.connect(rxAudioCtx.destination);
+
+          let captureMode = "Worklet";
+          if (rxAudioCtx.audioWorklet && typeof AudioWorkletNode !== "undefined") {
+            const processorCode = `
+              class PCMForwarder extends AudioWorkletProcessor {
+                process(inputs) {
+                  const input = inputs[0];
+                  if (input && input[0] && input[0].length > 0) {
+                    const copy = new Float32Array(input[0]);
+                    this.port.postMessage(copy, [copy.buffer]);
+                  }
+                  return true;
+                }
+              }
+              registerProcessor("pcm-forwarder", PCMForwarder);
+            `;
+            rxWorkletUrl = URL.createObjectURL(new Blob([processorCode], { type: "application/javascript" }));
+            await rxAudioCtx.audioWorklet.addModule(rxWorkletUrl);
+            rxCaptureNode = new AudioWorkletNode(rxAudioCtx, "pcm-forwarder");
+            rxCaptureNode.port.onmessage = (event) => {
+              if (rxDecoder) rxDecoder.processChunk(event.data);
+            };
+          } else {
+            captureMode = "ScriptNode";
+            rxCaptureNode = rxAudioCtx.createScriptProcessor(1024, 1, 1);
+            rxCaptureNode.onaudioprocess = (event) => {
+              if (rxDecoder) rxDecoder.processChunk(event.inputBuffer.getChannelData(0));
+            };
+          }
+
+          source.connect(rxCaptureNode);
+          rxCaptureNode.connect(rxMuteGain);
+
+          rxSrLabel.textContent = `${rxAudioCtx.sampleRate} Hz · ${captureMode}`;
+          rxToggleBtn.textContent = "Tinglashni to'xtatish";
+          rxToggleBtn.classList.remove("btn-primary");
+          rxToggleBtn.classList.add("btn-danger");
+          setStatus("listening", "Sinxron mikrofon tinglamoqda...");
+
+          const renderLoop = () => {
+            if (!rxAnalyser || !rxFreqData) return;
+            rxAnalyser.getFloatFrequencyData(rxFreqData);
+            drawSpectrum(rxFreqData, rxAudioCtx.sampleRate, rxAnalyser.fftSize);
+
+            const binHz = rxAudioCtx.sampleRate / rxAnalyser.fftSize;
+            const binPeak = (freq) => {
+              const b = Math.min(rxFreqData.length - 1, Math.max(0, Math.round(freq / binHz)));
+              return rxFreqData[b];
+            };
+            const sDb = binPeak(FREQ_SYNC);
+            const zDb = binPeak(FREQ_ZERO);
+            const oDb = binPeak(FREQ_ONE);
+            const maxDb = Math.max(sDb, zDb, oDb);
+            const maxFreq = maxDb === sDb ? FREQ_SYNC : (maxDb === zDb ? FREQ_ZERO : FREQ_ONE);
+            rxPeakLabel.textContent = `${maxFreq} Hz: ${maxDb.toFixed(1)} dB`;
+
+            rxRafId = requestAnimationFrame(renderLoop);
+          };
+          rxRafId = requestAnimationFrame(renderLoop);
+        } catch (err) {
+          stopReceiver();
+          setStatus("error", `Mikrofon xatosi: ${err.message || err.name}`);
+        }
+      }
+
+      rxToggleBtn.addEventListener("click", () => {
+        if (rxStream) {
+          stopReceiver();
+        } else {
+          startReceiver();
+        }
+      });
+
+      rxClearBtn.addEventListener("click", () => {
+        if (rxDecoder) rxDecoder.reset();
+        rxBitCount.textContent = "0 bit";
+        rxBitsBox.textContent = "Signal kutilmoqda...";
+        rxDecodedBox.textContent = "Hali xabar qabul qilinmadi";
+        rxDecodedBox.classList.add("empty");
+        rxCopyBtn.disabled = true;
+        rxHistoryList.innerHTML = "";
+        rxHistoryWrap.hidden = true;
+      });
+
+      rxCopyBtn.addEventListener("click", async () => {
+        const text = rxDecodedBox.textContent;
+        if (!text || rxDecodedBox.classList.contains("empty")) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          const prev = rxCopyBtn.textContent;
+          rxCopyBtn.textContent = "Nusxalandi!";
+          setTimeout(() => { rxCopyBtn.textContent = prev; }, 1200);
+        } catch (_) {}
+      });
+
+      // ---------------- PWA Service Worker & Install Flow ----------------
+      const installBtn = document.getElementById("install-app-btn");
+      const installStatus = document.getElementById("install-status");
+      const supportsWebInstall = typeof Navigator.prototype.install === "function";
+      let deferredInstallPrompt;
+
+      if (supportsWebInstall) {
+        installBtn.hidden = false;
+      }
+
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        if (!supportsWebInstall) {
+          installBtn.hidden = false;
+        }
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = undefined;
+        installBtn.hidden = true;
+        installStatus.textContent = "Ilova qurilmaga o'rnatildi.";
+      });
+
+      installBtn.addEventListener("click", async () => {
+        if (installBtn.getAttribute("aria-disabled") === "true") {
+          return;
+        }
+        installBtn.setAttribute("aria-disabled", "true");
+
+        try {
+          if (supportsWebInstall) {
+            await navigator.install();
+            installStatus.textContent = "Ilova o'rnatildi yoki ochildi.";
+            installBtn.hidden = true;
+          } else if (deferredInstallPrompt) {
+            const promptEvent = deferredInstallPrompt;
+            deferredInstallPrompt = undefined;
+            await promptEvent.prompt();
+            const { outcome } = await promptEvent.userChoice;
+            installStatus.textContent =
+              outcome === "accepted"
+                ? "Ilova muvaffaqiyatli o'rnatildi."
+                : "O'rnatish bekor qilindi.";
+            if (!deferredInstallPrompt) {
+              installBtn.hidden = true;
+            }
+          }
+        } catch (error) {
+          if (error.name === "AbortError") {
+            installStatus.textContent = "O'rnatish bekor qilindi yoki tugallanmadi.";
+          } else {
+            installStatus.textContent = "O'rnatishni boshlab bo'lmadi.";
+            console.error(error);
+          }
+        } finally {
+          installBtn.removeAttribute("aria-disabled");
+        }
+      });
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker
+            .register("./service-worker.js", { scope: "./" })
+            .then((reg) => {
+              if (!installStatus.textContent && (reg.active || reg.installing)) {
+                installStatus.textContent = "Oflayn rejim (PWA) tayyor";
+              }
+            })
+            .catch((err) => {
+              console.warn("Service worker ro'yxatdan o'tmadi:", err);
+            });
+        });
+      }
+
+      // Draw initial spectrum guide lines
+      drawSpectrum(null, 44100, 1024);
+    })();
+  </script>
+</body>
+</html>
